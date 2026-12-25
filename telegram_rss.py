@@ -11,7 +11,7 @@ RSS_URL = "https://farad017.github.io/Naijanews/feed.xml"
 STATE_FILE = "posted_links.json"
 
 # Maximum messages to send per run
-MAX_MESSAGES_PER_RUN = 17 
+MAX_MESSAGES_PER_RUN = 200 
 
 def load_posted_links():
     if os.path.exists(STATE_FILE):
@@ -62,7 +62,7 @@ def main():
             if success:
                 posted.add(link)
                 new_count += 1
-                time.sleep(2) 
+                time.sleep(5) 
                 
                 if new_count >= MAX_MESSAGES_PER_RUN:
                     print(f"Reached max limit of {MAX_MESSAGES_PER_RUN} messages for this run.")
