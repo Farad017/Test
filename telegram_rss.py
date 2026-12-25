@@ -64,6 +64,10 @@ def load_posted(filename):
             data = json.load(f)
         if isinstance(data, list):
             return set(data), data
+        if isinstance(data, dict):
+            for value in data.values():
+                if isinstance(value, list):
+                    return set(value), value
     except Exception:
         pass
     return set(), []
@@ -80,7 +84,8 @@ def send_telegram(token, chat_id, text):
         "chat_id": chat_id,
         "text": text,
         "parse_mode": "HTML",
-        "disable_web_page_preview": False,
+        "disable_web_page_preview": True,
+        "link_preview_options": {"is_disabled": True},
     }
     data = json.dumps(payload).encode("utf-8")
 
@@ -99,7 +104,9 @@ def send_telegram(token, chat_id, text):
             body = e.read().decode("utf-8", errors="ignore")
             if e.code == 429:
                 try:
-                    retry_after = json.loads(body).get("parameters", {}).get("retry_after", 10)
+                    retry_after = json.loads(body).get(
+                        "parameters", {}
+                    ).get("retry_after", 10)
                 except Exception:
                     retry_after = 10
                 print(f"Rate limited. Sleeping {retry_after}s...")
@@ -160,6 +167,8 @@ def main():
     sent_count = 0
     for dt, item, link in eligible[:MAX_MESSAGES_PER_RUN]:
         title = re.sub(r"\s+", " ", item["title"]).strip()
+        if not title:
+            title = "Untitled"
         safe_title = html.escape(title, quote=False)
         safe_link = html.escape(link, quote=True)
         text = f'<a href="{safe_link}">{safe_title}</a>'
