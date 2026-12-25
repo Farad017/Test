@@ -3,7 +3,6 @@ import sys
 import re
 import json
 import time
-import glob
 import html
 import urllib.request
 import urllib.error
@@ -80,6 +79,7 @@ def send_telegram(token, chat_id, text):
     payload = {
         "chat_id": chat_id,
         "text": text,
+        "parse_mode": "HTML",
         "disable_web_page_preview": False,
     }
     data = json.dumps(payload).encode("utf-8")
@@ -159,14 +159,10 @@ def main():
 
     sent_count = 0
     for dt, item, link in eligible[:MAX_MESSAGES_PER_RUN]:
-        title = item["title"]
-        summary = re.sub(r"<[^>]+>", "", item["summary"]).strip()
-        if len(summary) > 300:
-            summary = summary[:300] + "..."
-
-        text = f"{title}\n{link}"
-        if summary:
-            text += f"\n\n{summary}"
+        title = re.sub(r"\s+", " ", item["title"]).strip()
+        safe_title = html.escape(title, quote=False)
+        safe_link = html.escape(link, quote=True)
+        text = f'<a href="{safe_link}">{safe_title}</a>'
 
         print(f"Sending: {title[:60]}...")
         if send_telegram(token, chat_id, text):
